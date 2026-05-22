@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snap Remover — Background Remover</title>
+  <link rel="icon" type="image/x-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+
+
+</head>
+
+<body>
+
+  <!-- Ambient background blobs -->
+  <div class="ambient-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- ─── NAVBAR ─── -->
+  <nav class="navbar navbar-dark">
+    <div class="container-xl justify-content-center">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <div class="brand-icon">✦</div>
+        <span class="brand-name">Snap <span class="brand-accent">Remover</span></span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section class="hero-section">
+    <div class="container-xl text-center">
+      <div class="hero-tag">✦ Welcome to Snap Remover</div>
+      <h1 class="hero-title">
+        Remove Backgrounds<br />
+        <span class="title-gradient">Instantly. Privately.</span>
+      </h1>
+      <p class="hero-sub">
+        Professional AI background removal that runs <em>entirely</em> in your browser.<br />
+        No uploads. No API keys. No limits.
+      </p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Private</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">0</span><span class="stat-label">Uploads</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">Free</span><span class="stat-label">Forever</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── MAIN TOOL ─── -->
+  <main class="tool-section">
+    <div class="container-xl">
+
+      <!-- Upload Card -->
+      <div class="upload-card" id="uploadCard">
+        <div class="upload-zone" id="dropZone">
+          <div class="upload-icon-wrap">
+            <svg class="upload-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 42V22M32 22L24 30M32 22L40 30" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M20 48H44" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+              <rect x="4" y="4" width="56" height="56" rx="12" stroke="currentColor" stroke-width="1.5"
+                stroke-dasharray="4 4" />
+            </svg>
+          </div>
+          <h3 class="upload-title">Drop your image here</h3>
+          <p class="upload-sub">PNG, JPG, WEBP up to 10MB</p>
+
+          <div class="upload-actions">
+            <label class="btn-primary-glow" for="fileInput">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              Browse Files
+            </label>
+            <input type="file" id="fileInput" accept="image/*" hidden />
+            <button class="btn-ghost" id="urlBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              Paste URL
+            </button>
+          </div>
+
+          <!-- URL Input (hidden by default) -->
+          <div class="url-input-wrap" id="urlInputWrap">
+            <input type="text" id="urlInput" class="url-input" placeholder="https://example.com/image.jpg" />
+            <button class="btn-primary-glow" id="loadUrlBtn">Load</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Model Status -->
+      <div class="model-status" id="modelStatus">
+        <div class="status-dot loading" id="statusDot"></div>
+        <span id="statusText">Initializing AI model…</span>
+      </div>
+
+      <!-- Processing Overlay -->
+      <div class="processing-overlay" id="processingOverlay">
+        <div class="processing-content">
+          <div class="spinner-ring"></div>
+          <p class="processing-label" id="processingLabel">Removing background…</p>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview Section -->
+      <div class="preview-section" id="previewSection" style="display:none;">
+        <div class="preview-header">
+          <h2 class="preview-title">Result</h2>
+          <div class="view-toggle">
+            <button class="toggle-btn active" id="btnSplit" onclick="setView('split')">Split</button>
+            <button class="toggle-btn" id="btnBefore" onclick="setView('before')">Original</button>
+            <button class="toggle-btn" id="btnAfter" onclick="setView('after')">Result</button>
+          </div>
+        </div>
+
+        <div class="comparison-wrap" id="comparisonWrap">
+          <!-- Before -->
+          <div class="preview-panel" id="panelBefore">
+            <div class="panel-label">Original</div>
+            <img id="imgBefore" src="" alt="Original" />
+          </div>
+          <!-- Divider -->
+          <div class="comparison-divider" id="compDivider">
+            <div class="divider-handle">⇔</div>
+          </div>
+          <!-- After -->
+          <div class="preview-panel checker" id="panelAfter">
+            <div class="panel-label result">Result</div>
+            <img id="imgAfter" src="" alt="Result" />
+          </div>
+        </div>
+
+        <!-- Output Actions -->
+        <div class="output-actions">
+          <button class="btn-primary-glow large" id="downloadBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Download PNG
+          </button>
+          <button class="btn-ghost large" id="resetBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10" />
+              <path d="M3.51 15a9 9 0 1 0 .49-3.5" />
+            </svg>
+            New Image
+          </button>
+        </div>
+      </div>
+
+      <!-- Error Banner -->
+      <div class="error-banner" id="errorBanner" style="display:none;">
+        <span>⚠</span>
+        <span id="errorText">Something went wrong.</span>
+        <button class="error-close" onclick="hideError()">✕</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ─── HOW IT WORKS ─── -->
+  <section class="how-section">
+    <div class="container-xl">
+      <h2 class="section-title text-center">How It Works</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h4>Upload</h4>
+          <p>Drop, browse, or paste a URL. Your image never leaves your device.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h4>AI Processing</h4>
+          <p>The AI model runs entirely in your browser — no server, no waiting in a queue.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h4>Download</h4>
+          <p>Get a crisp transparent PNG instantly — no watermarks, no subscriptions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="site-footer">
+    <div class="container-xl d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div class="footer-brand">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+          <div class="brand-icon text-white">✦</div>
+          <span class="brand-name">Snap <span class="brand-accent">Remover</span></span>
+        </a>
+      </div>
+      <p class="footer-note">All processing happens locally in your browser. Zero data is sent to any server.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="custom.js"></script>
+</body>
+
+</html>
